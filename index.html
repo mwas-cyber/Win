@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyLink — Writing</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4361ee">
+
+    <!-- iOS Support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="StudyLink">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --border-radius: 12px;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--dark);
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+        }
+
+        /* Header Styles */
+        .app-header {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .app-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .app-title i {
+            font-size: 2rem;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-primary {
+            background: white;
+            color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background: var(--light-gray);
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 30px;
+            background-color: var(--light);
+            border-bottom: 1px solid var(--light-gray);
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .stat {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Editor Area */
+        .editor-container {
+            flex: 1;
+            padding: 30px;
+            overflow: auto;
+            position: relative;
+        }
+
+        #editor {
+            width: 100%;
+            height: 100%;
+            border: none;
+            outline: none;
+            resize: none;
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: var(--dark);
+            background: transparent;
+            font-family: 'Georgia', serif;
+        }
+
+        #editor::placeholder {
+            color: #adb5bd;
+            font-style: italic;
+        }
+
+        /* Focus Mode */
+        .focus-mode .stats-bar,
+        .focus-mode .header-controls .btn:not(.btn-primary) {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .focus-mode .app-header {
+            background: linear-gradient(to right, #2c3e50, #1a1a2e);
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--light);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            z-index: 10;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .app-header {
+                padding: 15px 20px;
+            }
+            
+            .app-title {
+                font-size: 1.4rem;
+            }
+            
+            .header-controls {
+                gap: 10px;
+            }
+            
+            .btn {
+                padding: 6px 12px;
+                font-size: 0.85rem;
+            }
+            
+            .stats-bar {
+                padding: 10px 20px;
+                font-size: 0.8rem;
+            }
+            
+            .editor-container {
+                padding: 20px;
+            }
+        }
+
+        /* Animation for new features */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="app-header">
+            <div class="app-title">
+                <i class="fas fa-feather-alt"></i>
+                <span>StudyLink — Writing</span>
+            </div>
+            <div class="header-controls">
+                <button class="btn" id="focusBtn">
+                    <i class="fas fa-moon"></i> Focus Mode
+                </button>
+                <button class="btn btn-primary" id="saveBtn">
+                    <i class="fas fa-save"></i> Save
+                </button>
+            </div>
+        </div>
+        
+        <div class="stats-bar">
+            <div class="stat">
+                <i class="fas fa-font"></i>
+                <span id="wordCount">0 words</span>
+            </div>
+            <div class="stat">
+                <i class="fas fa-clock"></i>
+                <span id="timer">00:00</span>
+            </div>
+            <div class="stat">
+                <i class="fas fa-file-alt"></i>
+                <span id="charCount">0 characters</span>
+            </div>
+        </div>
+        
+        <div class="editor-container">
+            <textarea id="editor" placeholder="Start writing your thoughts, ideas, or study notes here..."></textarea>
+            <div class="theme-toggle" id="themeToggle">
+                <i class="fas fa-sun"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(reg => console.log('✅ Service Worker registered'))
+                    .catch(err => console.log('❌ Service Worker failed:', err));
+            });
+        }
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const editor = document.getElementById('editor');
+            const wordCount = document.getElementById('wordCount');
+            const charCount = document.getElementById('charCount');
+            const timer = document.getElementById('timer');
+            const focusBtn = document.getElementById('focusBtn');
+            const saveBtn = document.getElementById('saveBtn');
+            const themeToggle = document.getElementById('themeToggle');
+            const appContainer = document.querySelector('.app-container');
+            
+            // State variables
+            let isFocusMode = false;
+            let isDarkMode = false;
+            let startTime = new Date();
+            let timerInterval;
+            
+            // Initialize
+            updateStats();
+            startTimer();
+            
+            // Event Listeners
+            editor.addEventListener('input', updateStats);
+            focusBtn.addEventListener('click', toggleFocusMode);
+            saveBtn.addEventListener('click', saveContent);
+            themeToggle.addEventListener('click', toggleTheme);
+            
+            // Functions
+            function updateStats() {
+                const text = editor.value;
+                const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+                const chars = text.length;
+                
+                wordCount.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
+                charCount.textContent = `${chars} ${chars === 1 ? 'character' : 'characters'}`;
+                
+                // Add pulse animation to stats when updated
+                wordCount.classList.add('pulse');
+                charCount.classList.add('pulse');
+                setTimeout(() => {
+                    wordCount.classList.remove('pulse');
+                    charCount.classList.remove('pulse');
+                }, 500);
+            }
+            
+            function startTimer() {
+                timerInterval = setInterval(() => {
+                    const now = new Date();
+                    const diff = new Date(now - startTime);
+                    const minutes = String(diff.getMinutes()).padStart(2, '0');
+                    const seconds = String(diff.getSeconds()).padStart(2, '0');
+                    timer.textContent = `${minutes}:${seconds}`;
+                }, 1000);
+            }
+            
+            function toggleFocusMode() {
+                isFocusMode = !isFocusMode;
+                appContainer.classList.toggle('focus-mode', isFocusMode);
+                focusBtn.innerHTML = isFocusMode ? 
+                    '<i class="fas fa-sun"></i> Normal Mode' : 
+                    '<i class="fas fa-moon"></i> Focus Mode';
+            }
+            
+            function toggleTheme() {
+                isDarkMode = !isDarkMode;
+                document.body.classList.toggle('dark-theme', isDarkMode);
+                themeToggle.innerHTML = isDarkMode ? 
+                    '<i class="fas fa-moon"></i>' : 
+                    '<i class="fas fa-sun"></i>';
+            }
+            
+            function saveContent() {
+                const content = editor.value;
+                if (content.trim() === '') {
+                    alert('Nothing to save! Start writing first.');
+                    return;
+                }
+                
+                const blob = new Blob([content], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `studylink-writing-${new Date().toISOString().slice(0, 10)}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                saveBtn.innerHTML = '<i class="fas fa-check"></i> Saved!';
+                setTimeout(() => {
+                    saveBtn.innerHTML = '<i class="fas fa-save"></i> Save';
+                }, 2000);
+            }
+            
+            // Auto-save every 30 seconds
+            setInterval(() => {
+                if (editor.value.trim() !== '') {
+                    localStorage.setItem('studylink-content', editor.value);
+                }
+            }, 30000);
+            
+            // Load saved content on startup
+            const savedContent = localStorage.getItem('studylink-content');
+            if (savedContent) {
+                editor.value = savedContent;
+                updateStats();
+            }
+        });
+    </script>
+</body>
+</html>
